@@ -1,0 +1,53 @@
+app.beginUndoGroup("Sticker Granada Auto Build");
+
+// Crear composición
+var comp = app.project.items.addComp(
+    "STICKER_GRANADA_ANIM",
+    1080, 1080, 1, 6, 30
+);
+
+// ======================
+// FONDO GRADIENTE
+// ======================
+var bg = comp.layers.addSolid([0,0,0], "BG", 1080, 1080, 1);
+var ramp = bg.Effects.addProperty("ADBE Ramp");
+ramp.property("Start Color").setValue([0.04,0.23,0.36]); // #0B3C5D
+ramp.property("End Color").setValue([0.11,0.37,0.65]);   // #1D5FA7
+
+// Animación gradient
+ramp.property("Start of Ramp").expression =
+'x = linear(time, 0, 1.5, -500, 1080); [x,540];';
+
+// ======================
+// IMPORTAR IMAGEN
+// ======================
+var file = File.openDialog("Selecciona tu sticker PNG");
+if (file != null) {
+    var importFile = app.project.importFile(new ImportOptions(file));
+    var sticker = comp.layers.add(importFile);
+
+    sticker.property("Position").expression =
+    'x = easeOut(time, 1.2, 2.5, -600, 540); y = 540; [x,y];';
+
+    sticker.property("Scale").expression =
+    't=time; if(t<1.5){easeOut(t,0,1.5,80,105)}else if(t<3.5){easeOut(t,1.5,3.5,105,100)}else{100};';
+
+    sticker.property("Opacity").expression =
+    'ease(time,1.2,2.2,0,100);';
+
+    // ======================
+    // GLOW
+    // ======================
+    var glow = sticker.Effects.addProperty("ADBE Glow");
+    glow.property("Glow Intensity").expression =
+    'if(time>3.5 && time<5){ease(time,3.5,5,0.2,0.6)}else{0.2};';
+
+    // ======================
+    // LIGHT SWEEP
+    // ======================
+    var sweep = sticker.Effects.addProperty("CC Light Sweep");
+    sweep.property("Center").expression =
+    'x = linear(time,1.5,4,-200,1200); y=540; [x,y];';
+}
+
+app.endUndoGroup();
